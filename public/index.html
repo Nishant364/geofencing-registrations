@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Technowhiz 2025 Registration Form</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: url('jimsb.jpg') no-repeat center center fixed;
+      background-size: cover;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      max-width: 90%;
+      width: 600px;
+      margin: auto;
+      padding: 30px 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    h2 {
+      text-align: center;
+      color: #004080;
+      margin-top: 0;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    small {
+      color: red;
+      display: none;
+    }
+    button {
+      margin-top: 20px;
+      background-color: #004080;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #003060;
+    }
+    .logos {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .logos img {
+      height: 60px;
+      margin: 0 10px;
+    }
+    @media screen and (max-width: 600px) {
+      .container {
+        width: 95%;
+        padding: 20px 10px;
+      }
+      .logos img {
+        height: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="logos">
+    <img src="jims.png" alt="JIMS Logo">
+    <img src="technowhiz.png" alt="Technowhiz Logo">
+  </div>
+
+  <h2>Technowhiz 2025 - Registration Form</h2>
+
+  <form id="registrationForm" action="#" method="post">
+    <label for="name">Full Name</label>
+    <input type="text" id="name" name="name" required>
+
+    <label for="email">Email ID</label>
+    <input type="email" id="email" name="email" required>
+
+    <label for="phone">Phone Number</label>
+    <input type="tel" id="phone" name="phone" required maxlength="10" pattern="\d*">
+    <small id="phoneError">Phone number must be exactly 10 digits.</small>
+
+    <label for="enrollment">Enrollment Number</label>
+    <input type="text" id="enrollment" name="enrollment" required maxlength="11" pattern="\d*">
+    <small id="enrollmentError">Enrollment number must be exactly 11 digits.</small>
+
+    <label for="course">Course</label>
+    <select id="course" name="course" required>
+      <option value="" disabled selected>Select your course</option>
+      <option> BCA 1st Year 1st Shift </option>
+      <option> BCA 1st Year 2nd Shift </option>
+      <option> BCA 2nd Year 1st Shift </option>
+      <option> BCA 2nd Year 2nd Shift </option>
+      <option> BCA 3rd Year 1st Shift </option>
+      <option> BCA 3rd Year 2nd Shift </option>
+    </select>
+
+    <button type="submit">Register</button>
+  </form>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+  import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdz20Rn-Un0lP-ty0GZ9pkgg509vhMZa0",
+    authDomain: "technowhiz25-a1479.firebaseapp.com",
+    databaseURL: "https://technowhiz25-a1479-default-rtdb.firebaseio.com",
+    projectId: "technowhiz25-a1479",
+    storageBucket: "technowhiz25-a1479.appspot.com",
+    messagingSenderId: "445754689502",
+    appId: "1:445754689502:web:ae2f3a769c4f276e263f4f",
+    measurementId: "G-PQZY78FLLW"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const database = getDatabase(app);
+
+  const jimsCoords = { lat: 28.719010, lng: 77.108790 };
+  const allowedRadius = 200;
+  const form = document.getElementById("registrationForm");
+
+  function getDistanceFromLatLonInMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371e3;
+    const toRad = angle => angle * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  function disableForm() {
+    form.style.pointerEvents = "none";
+    form.style.opacity = "0.5";
+    form.querySelectorAll("input, select, button").forEach(el => el.disabled = true);
+  }
+
+  function enableForm() {
+    form.style.pointerEvents = "auto";
+    form.style.opacity = "1";
+    form.querySelectorAll("input, select, button").forEach(el => el.disabled = false);
+  }
+
+  let locationCheckInterval;
+  let atVenueOnce = false;
+
+  function startLocationCheck(intervalTime) {
+    if (locationCheckInterval) clearInterval(locationCheckInterval);
+    locationCheckInterval = setInterval(() => {
+      navigator.geolocation.getCurrentPosition(position => {
+        const userLat = position.coords.latitude;
+        const userLng = position.coords.longitude;
+        const distance = getDistanceFromLatLonInMeters(userLat, userLng, jimsCoords.lat, jimsCoords.lng);
+
+        if (distance > allowedRadius) {
+          disableForm();
+          atVenueOnce = false;
+        } else {
+          enableForm();
+          if (!atVenueOnce) {
+            alert("Location verified. Pls proceed with the registration!!");
+            atVenueOnce = true;
+            startLocationCheck(60000); // Switch to 30 sec interval
+          }
+        }
+      }, error => {
+        console.log("Location error: ", error.message);
+        disableForm();
+      }, {
+        enableHighAccuracy: true,
+        timeout: 1000,
+        maximumAge: 0
+      });
+    }, intervalTime);
+  }
+
+  window.onload = () => {
+    if (localStorage.getItem('formSubmitted') === 'true') {
+      alert("You've already registered. Thankyou!");
+      disableForm();
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      alert("Your browser didn't support location.");
+      disableForm();
+      return;
+    }
+
+    startLocationCheck(500); // Start with 0.5 sec
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const enrollment = document.getElementById("enrollment").value.trim();
+      const course = document.getElementById("course").value;
+
+      document.getElementById("phoneError").style.display = "none";
+      document.getElementById("enrollmentError").style.display = "none";
+
+      let isValid = true;
+
+      if (!/^\d{10}$/.test(phone)) {
+        document.getElementById("phoneError").style.display = "block";
+        isValid = false;
+      }
+
+      if (!/^\d{11}$/.test(enrollment)) {
+        document.getElementById("enrollmentError").style.display = "block";
+        isValid = false;
+      }
+
+      if (!name || !email || !phone || !enrollment || !course) {
+        isValid = false;
+      }
+
+      if (!isValid) return;
+
+      const formData = { name, email, phone, enrollment, course };
+      const newRef = ref(database, 'registrations/' + enrollment);
+
+      set(newRef, formData)
+        .then(() => {
+          alert("Registration successful! 🎉");
+          form.reset();
+          localStorage.setItem('formSubmitted', 'true');
+          disableForm();
+        })
+        .catch(error => {
+          alert("Error occurred: " + error.message);
+        });
+    });
+  };
+</script>
+
+</body>
+</html>
